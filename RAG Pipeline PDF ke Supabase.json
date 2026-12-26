@@ -1,0 +1,191 @@
+{
+  "name": "RAG Pipeline PDF ke Supabase",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c5c22239-fb54-4ab2-b4f2-e10a219c566b",
+      "name": "Mulai Manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "1vP8PYiOIXjL5m6DaL56nipKcp0rMLo8r",
+          "mode": "list",
+          "cachedResultName": "Panduan Penulisan Ilmiah Tugas Akhir Skripsi.pdf",
+          "cachedResultUrl": "https://drive.google.com/file/d/1vP8PYiOIXjL5m6DaL56nipKcp0rMLo8r/view?usp=drivesdk"
+        },
+        "options": {}
+      },
+      "id": "bc30c132-ac6c-4b90-b977-1a8c75b7b38d",
+      "name": "Unduh PDF dari Google Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        256,
+        0
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "ZBV57RrB04CmYncR",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {
+          "queryName": "match_documents"
+        }
+      },
+      "id": "a3d20062-ed76-4f86-b9b5-9134349dada3",
+      "name": "Supabase Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        544,
+        0
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "c19qEBsByikU6NRm",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "=models/gemini-embedding-001"
+      },
+      "id": "d826842f-7520-4908-b386-d8427b295280",
+      "name": "Embeddings Google Gemini",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        416,
+        256
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "eHO9PtPuS9JymSzm",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "loader": "pdfLoader",
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "id": "f702a218-5330-468e-a6b4-038cf4044fc4",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        640,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "chunkOverlap": 150,
+        "options": {}
+      },
+      "id": "c7617357-e804-456c-b8d6-807161d0e12b",
+      "name": "Recursive Character Text Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        768,
+        384
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Mulai Manual": {
+      "main": [
+        [
+          {
+            "node": "Unduh PDF dari Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unduh PDF dari Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "71882711-68e5-43ce-b121-4f4fdcb9d072",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2ffda16b92f544ec03f097b8805b8a91386399a8277f566ec6165464f246f004"
+  },
+  "nodeGroups": [],
+  "id": "FzurTkBnJBzMRr8t",
+  "tags": []
+}
